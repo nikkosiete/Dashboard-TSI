@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Designer Productivity Dashboard</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--tx:#1b2433;--mu:#667085;--hd:#0b5394;--ln:#d9dfe8;--ac:#0b5394;--zb:#f0f4fa;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1520;--card:#18212f;--tx:#e6ebf3;--mu:#98a2b3;--hd:#1d5fa8;--ln:#2a3547;--ac:#5aa2e6;--zb:#1d2838;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1520;--card:#18212f;--tx:#e6ebf3;--mu:#98a2b3;--hd:#1d5fa8;--ln:#2a3547;--ac:#5aa2e6;--zb:#1d2838;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Arial,Helvetica,sans-serif}
+.w{max-width:960px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 2px}.sub{color:var(--mu);font-size:12px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:7px 12px}
+button{cursor:pointer}button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.up{background:var(--ac);color:#fff;border-color:var(--ac)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.k{background:var(--zb);border-radius:8px;padding:10px}.k b{display:block;font-size:20px}.k span{color:var(--mu);font-size:12px}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:780px}
+th{background:var(--hd);color:#fff;padding:8px;font-size:13px}td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:center}
+td:first-child,th:first-child{text-align:left}thead tr+tr th:first-child{text-align:center}tr.t td{font-weight:700;background:var(--zb)}
+.mu{color:var(--mu)}#rw td,#rw th{text-align:left;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}#msg{font-size:12px;color:var(--mu);margin-top:8px;min-height:16px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin-bottom:8px}
+.meta{margin-top:10px;padding-top:10px;border-top:1px solid var(--ln);justify-content:space-between}
+.pnl{margin-top:12px;padding:12px;border:1px solid var(--ac);border-radius:10px;background:var(--zb)}
+.pnl h3{margin:0 0 8px;font-size:14px;color:var(--ac)}
+button.on:before{content:"\2713  "}
+.card>.row button{min-height:36px}
+#sel{font-size:12px;color:var(--ac);font-weight:700}
+:root{--gbg:#15803d;--gtx:#fff;--abg:#f59e0b;--atx:#1b2433;--rbg:#dc2626;--rtx:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gbg:#22c55e;--gtx:#052e16;--abg:#fbbf24;--atx:#1b2433;--rbg:#f87171;--rtx:#3b0a0a}}
+:root[data-theme="dark"]{--gbg:#22c55e;--gtx:#052e16;--abg:#fbbf24;--atx:#1b2433;--rbg:#f87171;--rtx:#3b0a0a}
+.pill{display:inline-block;min-width:76px;padding:3px 10px;border-radius:999px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.35;cursor:help}
+.pg{background:var(--gbg);color:var(--gtx)}
+.pa{background:var(--abg);color:var(--atx)}
+.pr{background:var(--rbg);color:var(--rtx)}
+tbody tr:hover td{background:var(--zb)}
+td:first-child{white-space:nowrap}
+.lg{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mu);margin-top:10px}
+.lg .pill{min-width:0;padding:1px 9px;cursor:default;margin-right:2px}
+.bbtn{font-size:11px;padding:1px 8px;margin-left:8px;border-radius:999px;opacity:.9}.bbtn.nbl{border-color:var(--ac);color:var(--ac);font-weight:700}
+#bfl{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:6px;margin-left:auto}
+</style></head><body><div class="w">
+<h1>Designer Productivity Dashboard</h1>
+<div class="sub" id="rng">No data yet. Paste your Google Sheet scorecard to begin.</div>
+<div class="card"><div class="lbl">Add data</div><div class="row">
+<button id="pb">Paste from Google Sheet</button><button id="ib">Parse internal quality (per day)</button></div><div class="row meta"><label class="mu" style="font-size:12px">QA source <select id="qs" style="font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:6px"><option value="ext">External QA</option><option value="int">Internal QC</option></select></label><span class="mu" id="dbs">Connecting to database…</span></div><div id="sel" style="margin-top:8px">Nothing selected. Choose what you are parsing above.</div><div id="pa" class="pnl" hidden><h3>Selected: Scorecard (Google Sheet paste)</h3><textarea id="pt" rows="6" style="width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:8px" placeholder="In your Google Sheet press Ctrl+A, then Ctrl+C, then paste here (include the header row)"></textarea><div class="row" style="margin-top:6px"><button class="up" id="pg">Process pasted data</button><label class="mu" style="font-size:12px">Date for data that has no date column <input type="date" id="pdt"></label><label class="mu" style="font-size:12px"><input type="checkbox" id="ow"> Replace data if this date already has some</label><span class="mu" style="font-size:12px">Needs columns: id, developer, workload_type, page_count, end_time, time_taken_dev, status</span></div></div><div id="ia" class="pnl" hidden><h3>Selected: Internal quality (one day)</h3><div class="mu" style="font-size:12px;margin-bottom:6px">Internal quality: paste one day at a time. It works with a table that has a designer name plus QA Reviews and First Time Pass columns, or one row per review with a Pass/Fail column.</div><textarea id="it" rows="5" style="width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:8px" placeholder="Paste the internal quality data here (include the header row)"></textarea><div class="row" style="margin-top:6px"><button class="up" id="ig">Process internal data</button><label class="mu" style="font-size:12px">Date <input type="date" id="idt"></label><label class="mu" style="font-size:12px"><input type="checkbox" id="iow"> Replace internal data if this date already has some</label></div></div><div id="msg"></div></div>
+<div class="card"><div class="row">
+<button data-m="day" class="on">Daily</button><button data-m="week">Weekly</button><button data-m="month">Monthly</button><button data-m="range">Date range</button>
+<input type="date" id="pd"><input type="month" id="pm" hidden><input type="date" id="rf" hidden><span id="rs" class="mu" hidden>to</span><input type="date" id="rt" hidden>
+<button id="pv">&larr;</button><button id="nx">&rarr;</button><span class="mu" style="margin-left:auto;font-size:12px">Export</span><select id="ex" style="font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:6px"><option value="week">Weekly (every week)</option><option value="month">Monthly (every month)</option><option value="view">Current view only</option></select><button id="eb" class="up">Export to Excel</button></div></div>
+<div class="card row"><button data-v="sum" class="on">Summary</button><button data-v="raw">All parsed data</button><button data-v="cmp">Compare</button><select id="bfl" title="Only compute the devs in this group"><option value="all">All devs</option><option value="b">Billable only</option><option value="n">Non-billable only</option></select><span class="mu" id="bfn" style="font-size:12px"></span><select id="ck" hidden style="font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:6px"><option value="week">Week on week</option><option value="month">Month on month</option></select><select id="cm" hidden style="font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:6px"><option value="ftp">External % FTP</option><option value="ifp">Internal % FTP</option><option value="spd">Site Pt/Day</option><option value="b">Total Builds</option><option value="bpd">Avg New Builds per day</option><option value="p">Total Pages</option><option value="e">Total Edits</option><option value="q">QA Reviews</option><option value="f">First Time Pass</option></select><input id="sq" placeholder="Search all data…" hidden></div>
+<div class="kp card" id="kp"></div>
+<div class="card sc" id="sm"><table><thead><tr><th rowspan="2">Web Designer</th><th rowspan="2">Total Pages</th><th rowspan="2">Total Builds</th><th rowspan="2">Total Edits</th><th rowspan="2">QA Reviews</th><th rowspan="2">First Time Pass</th><th colspan="2">% FTP</th><th id="hs" rowspan="2" style="cursor:pointer" title="Click to sort">Site Pt/Day</th></tr><tr><th id="hf" style="cursor:pointer" title="Click to sort">External</th><th id="hi" style="cursor:pointer" title="Click to sort">Internal</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="lg"><b>Colour guide</b><span><span class="pill pg">Good</span> FTP 95% or more, Site Pt/Day 2.5 or more</span><span><span class="pill pa">Watch</span> FTP 90 to 95%, Site Pt/Day 2.0 to 2.5</span><span><span class="pill pr">Low</span> below those</span></div><div class="mu" style="font-size:12px;margin-top:8px">Taken from the pasted scorecard (columns Total Pages, Total Builds, Total Edits, QA Reviews, First Time Pass, Site Pt/Day) for the selected period; rows named Total are ignored. If several days are in the period, counts are added up. External % FTP = (Total Builds − (QA Reviews − First Time Pass)) ÷ Total Builds, from the scorecard. Internal % FTP = First Time Pass ÷ Builds, both taken from the internal data you parse. It shows N/A when the designer has 0 internal builds (audits). Site Pt/Day = average of each designer’s values in the period. If the data is a Job Log export instead: Total Builds = New Builds, Total Edits = Site Edits + Rework, QA comes from the QA source above, and Site Pt/Day is blank.</div><div id="hl" class="mu" style="font-size:12px;margin-top:6px"></div>
+<details style="margin-top:10px;font-size:12px"><summary class="mu" style="cursor:pointer">Total Site Pt/Day formula settings</summary>
+<div class="mu" style="margin:6px 0">Total Site Pt/Day = (Total Builds &times; J37 + Redesigns &times; J38 + Edit Points &divide; I40 + Pages Migrated &divide; I42) &divide; Business Days &divide; Number of Devs (16). Each designer’s Site Pt/Day = (Builds × J37 + Redesigns × J38 + Edit Points ÷ I40 + Pages Migrated ÷ I42) ÷ Total Days Worked, added up over the days in the period. If your paste has no Total Days Worked column, a day counts as worked when its Site Pt/Day is a number. Type the values from your sheet:</div>
+<div class="row" style="gap:10px"><label>J37 <input id="c1" type="number" step="any" style="width:70px"></label><label>J38 <input id="c2" type="number" step="any" style="width:70px"></label><label>I40 <input id="c3" type="number" step="any" style="width:70px"></label><label>I42 <input id="c4" type="number" step="any" style="width:70px"></label><label>Number of devs <input id="c5" type="number" step="any" style="width:70px"></label><label>Business days (blank = automatic) <input id="c6" type="number" step="any" style="width:70px"></label><label>Count these dates as working days even if the sheet shows 0 days worked <input id="c7" type="text" placeholder="2026-11-27" style="width:190px"></label></div></details>
+<div id="cn" class="mu" style="font-size:12px;margin-top:6px"></div><div id="iu" class="mu" style="font-size:12px;margin-top:4px"></div></div>
+<div class="card sc" id="rw" style="display:none"><table><thead id="rh"></thead><tbody id="rb"></tbody></table><div class="mu" id="rc" style="font-size:12px;margin-top:8px"></div></div>
+<div class="card sc" id="cp" style="display:none"><table><thead id="ch"></thead><tbody id="cb"></tbody></table><div class="mu" id="cc" style="font-size:12px;margin-top:8px"></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+/* ===== Storage: Supabase (no login). Fill in the two values below. ===== */
+var SUPABASE_URL='https://gdbhbtirpndtyarzucnm.supabase.co';      // e.g. https://abcdxyz.supabase.co
+var SUPABASE_KEY='sb_publishable_g4JAO2_rNwVIw71mleFOsA_vxUXc31J';
+async function sbRpc(fn,args){
+  var r=await fetch(SUPABASE_URL.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  var t=await r.text(),j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.message||j.hint))||('HTTP '+r.status));
+  return j}
+function sbNum(v){var x=parseFloat(String(v==null?'':v).replace(/[%,]/g,''));return isNaN(x)?null:x}
+async function openDb(){
+  if(/^PASTE_/.test(SUPABASE_URL)||/^PASTE_/.test(SUPABASE_KEY))return null;
+  var D=await sbRpc('get_dashboard'),names={};D.designers.forEach(function(d){names[d.id]=d.name});
+  var docs={raw:{},internal:{},pto:{},cfg:{},hidden:{},nonbill:{},days:{}};
+  var byDay={};D.scorecard.forEach(function(r){(byDay[r.work_date]=byDay[r.work_date]||[]).push(r)});
+  Object.keys(byDay).forEach(function(d){
+    var rs=byDay[d],has=function(k){return rs.some(function(r){return r[k]!=null})};
+    var cols=['web_designer','total_pages','total_builds','pages_migrated','redesigns','total_edits','edit_points','qa_reviews','first_time_pass','sum_of_errors','site_pt/day'];
+    var opt=['pto','oob','total_days_worked'].filter(has);cols=cols.concat(opt);
+    docs.raw[d]={cols:cols,rows:rs.map(function(r){
+      var v=[names[r.designer_id],r.total_pages,r.total_builds,r.pages_migrated,r.redesigns,r.total_edits,r.edit_points,r.qa_reviews,r.first_time_pass,r.sum_of_errors,r.sheet_site_pt_day==null?'N/A':r.sheet_site_pt_day];
+      opt.forEach(function(k){v.push(r[k]==null?0:r[k])});
+      return ['d'+d+'-'+r.designer_id].concat(v.map(String))})}});
+  var iday={};D.internal.forEach(function(r){(iday[r.work_date]=iday[r.work_date]||[]).push({n:r.agent_name,r:r.builds,p:r.first_time_pass})});
+  Object.keys(iday).forEach(function(d){docs.internal[d]={rows:iday[d]}});
+  var pg={};D.pto.forEach(function(p){var k=p.period_from+'_'+p.period_to,o=pg[k]=pg[k]||{from:p.period_from,to:p.period_to,pto:{}},nm=names[p.designer_id]||'';o.pto[nm.toLowerCase().replace(/[^a-z]/g,'')]={name:nm,days:Number(p.pto_days)}});
+  Object.keys(pg).forEach(function(k){docs.pto[k]=pg[k]});
+  var st=D.settings||{},c={};['w1','w2','ep','pm','hc'].forEach(function(k){if(st[k]!==undefined&&st[k]!==''&&!isNaN(Number(st[k])))c[k]=Number(st[k])});
+  c.bd=st.bd===undefined?'':(isNaN(Number(st.bd))||st.bd===''?st.bd:Number(st.bd));c.wd=D.overrides||[];docs.cfg.site=c;
+  D.designers.forEach(function(d){if(d.hidden)docs.hidden[d.name_key]={name:d.name};if(d.billable===false)docs.nonbill[d.name_key]={name:d.name}});
+  var DAY=/^\d{4}-\d{2}-\d{2}$/;
+  function toRows(doc){var cols=doc.cols,ix=function(k){return cols.indexOf(k)},nm=ix('web_designer');
+    var map={total_pages:'total_pages',total_builds:'total_builds',pages_migrated:'pages_migrated',redesigns:'redesigns',total_edits:'total_edits',edit_points:'edit_points',qa_reviews:'qa_reviews',first_time_pass:'first_time_pass',sum_of_errors:'sum_of_errors',pto:'pto',oob:'oob',total_days_worked:'total_days_worked','site_pt/day':'sheet_site_pt_day'};
+    return doc.rows.map(function(r){var o={name:nm>-1?r[nm+1]:''};Object.keys(map).forEach(function(k){var j=ix(k);o[map[k]]=j>-1?sbNum(r[j+1]):null});return o}).filter(function(o){return String(o.name||'').trim()&&!/^total$/i.test(String(o.name).trim())})}
+  return{
+    doc:function(path){var a=path.split('/'),col=a[0],id=a.slice(1).join('/');return{
+      get:async function(){var d=(docs[col]||{})[id];return{exists:!!d,data:function(){return d||{}}}},
+      set:async function(data){
+        if(col==='raw'){if(!DAY.test(id))return;await sbRpc('save_scorecard_day',{p_date:id,p_rows:toRows(data)});docs.raw[id]=data}
+        else if(col==='internal'){if(!DAY.test(id))return;await sbRpc('save_internal_day',{p_date:id,p_rows:data.rows||[]});docs.internal[id]=data}
+        else if(col==='cfg'){await sbRpc('save_settings',{p:data});docs.cfg.site=data}
+        else if(col==='hidden'){await sbRpc('set_hidden',{p_name:data.name,p_hidden:true});docs.hidden[id]=data}
+        else if(col==='nonbill'){await sbRpc('set_billable',{p_name:data.name,p_billable:false});docs.nonbill[id]=data}
+        /* days / meta: legacy, nothing to save */},
+      delete:async function(){
+        if(col==='raw'){if(DAY.test(id))await sbRpc('delete_scorecard_day',{p_date:id});delete docs.raw[id]}
+        else if(col==='internal'){if(DAY.test(id))await sbRpc('delete_internal_day',{p_date:id});delete docs.internal[id]}
+        else if(col==='hidden'){var n=(docs.hidden[id]||{}).name||id;await sbRpc('set_hidden',{p_name:n,p_hidden:false});delete docs.hidden[id]}
+        else if(col==='nonbill'){var n2=(docs.nonbill[id]||{}).name||id;await sbRpc('set_billable',{p_name:n2,p_billable:true});delete docs.nonbill[id]}}}},
+    collection:function(name){return{onSnapshot:function(cb,err){Promise.resolve().then(function(){
+      var m=docs[name]||{};cb({docs:Object.keys(m).map(function(id){return{id:id,data:function(){return m[id]}}})})}).catch(function(e){if(err)err(e)})}}}}}
+async function saveXlsx(o){var b=new Blob([o.data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500)}
+
+var store={},roster=[],db=null,mode='day',cur=new Date(),rf='',rt='',qsrc='ext',dmy=false,raw={},view='sum',hm={},sk='',sdir='d',hid={},nb={},bf='all';
+var MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function p2(n){return (n<10?'0':'')+n}
+function dk(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function pdate(v){
+  if(v instanceof Date&&!isNaN(v))return new Date(v.getTime()+30000);
+  if(typeof v==='number'&&v>20000)return new Date(Math.round((v-25569)*864e5)+30000+new Date().getTimezoneOffset()*6e4);
+  var s=String(v||'').trim();if(!s)return null;var m;
+  if(m=s.match(/^(\d{4})-(\d{2})-(\d{2})/))return new Date(+m[1],m[2]-1,+m[3],12);
+  if(m=s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})/)){var y=+m[3];if(y<100)y+=2000;return new Date(y,MON[m[2].toLowerCase()],+m[1],12)}
+  if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))return dmy?new Date(+m[3],m[2]-1,+m[1],12):new Date(+m[3],m[1]-1,+m[2],12);
+  var t=new Date(s);if(!isNaN(t))return new Date(t.getFullYear(),t.getMonth(),t.getDate(),12);
+  return null}
+function psec(v){
+  if(typeof v==='number')return v<2?Math.round(v*86400):Math.round(v);
+  var m=String(v||'').trim().match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?/);
+  return m?(+m[1])*3600+(+m[2])*60+(+(m[3]||0)):null}
+function fs(s){if(s==null||isNaN(s))return '-';s=Math.round(s);return p2(Math.floor(s/3600))+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60)}
+function ndev(n){var s=String(n||'').trim(),b=s.replace(/\d+$/,'');return b===s?s:b+'*'}
+function mon(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function detectDMY(j,c){var a=0,b=0;j.forEach(function(r){var m=String(r[c||'end_time']||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m){if(+m[1]>12)a++;if(+m[2]>12)b++}});return a>0&&b===0}
+function qs(v){var s=String(v||'').trim().toLowerCase();if(!s||s==='-')return'';return /^(pass|passed|no error)/.test(s)?'P':'F'}
+function setMsg(t){$('msg').textContent=t}
+function tsvToJson(t){
+  var rows=[],row=[],f='',q=false,i=0,c,l0=t.split('\n')[0],sep=(l0.indexOf('\t')<0&&l0.indexOf(',')>-1)?',':'\t';
+  for(;i<t.length;i++){c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"'&&f==='')q=true;
+    else if(c===sep){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';rows.push(row);row=[]}
+    else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  rows=rows.filter(function(r){return r.some(function(x){return x.trim()!==''})});
+  if(!rows.length)return[];
+  var ne=function(r){return r.filter(function(x){return x.trim()!==''}).length},mx=0,hi=0,seen={};
+  rows.slice(0,8).forEach(function(r){mx=Math.max(mx,ne(r))});
+  for(hi=0;hi<Math.min(8,rows.length);hi++)if(ne(rows[hi])>=0.8*mx)break;
+  var h=rows[hi].map(function(x){var o=x.trim(),k=o.toLowerCase().replace(/[\s-]+/g,'_'),n=2;if(!k)return'';if(seen[k]){while(seen[k+'_'+n])n++;k=k+'_'+n}seen[k]=1;hm[k]=o;return k});
+  return rows.slice(hi+1).map(function(r){var o={};h.forEach(function(k,j){if(k)o[k]=(r[j]||'').trim()});return o})}
+function parseRows(json){
+  var days={},names={},n=0,skip=0,drop={},bad=0;
+  json.forEach(function(r){
+    var dv=ndev(r.developer);if(!r.developer)return;names[dv]=1;
+    var st=String(r.status||'').trim().toLowerCase();
+    var ed=pdate(r.end_time);if(!ed&&String(r.end_time||'').trim()&&String(r.end_time).trim()!=='-')bad++;
+    if(!ed||(st!=='closed'&&st!=='info needed')){skip++;drop[String(r.id)]=1;return}
+    var w=/new/i.test(r.workload_type)?'N':(/edit|rework/i.test(r.workload_type)?'E':null);
+    if(!w){skip++;drop[String(r.id)]=1;return}
+    var k=dk(ed);(days[k]=days[k]||[]).push({i:String(r.id),d:dv,w:w,s:psec(r.time_taken_dev),p:Number(r.page_count)||0,q1:qs(r.internal_error_status),q2:qs(r.external_error_status)});n++});
+  return{days:days,names:Object.keys(names),n:n,skip:skip,drop:drop,bad:bad}}
+function fv(v){if(v instanceof Date&&!isNaN(v))return dk(v)+' '+p2(v.getHours())+':'+p2(v.getMinutes())+':'+p2(v.getSeconds());return String(v==null?'':v).slice(0,300)}
+function hs(s){var h=0,i=0;for(;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h.toString(36)}
+function pickDate(j){var c=Object.keys(j[0]||{}),pr=['end_time','closed_on','date','end_date','start_time','created_on','created','start_date','timestamp'],p,k,n,ok,r,v,s;
+  for(p of pr)if(c.indexOf(p)>-1)return p;
+  for(k of c){n=0;ok=0;for(r of j.slice(0,10)){v=r[k];if(v===''||v==null)continue;n++;s=String(v);if(v instanceof Date||(pdate(v)&&/[\/\-]/.test(s)&&!/^\d+(\.\d+)?$/.test(s)&&/\d{4}|\d{1,2}-[A-Za-z]{3}-\d{2}/.test(s)))ok++}if(n&&ok===n)return k}
+  return''}
+async function saveRaw(json,dc){
+  var cols=Object.keys(json[0]),inc={},days={},touched={},k,n=0,fx=$('pdt').value||'undated',repl=!dc;
+  json.forEach(function(r){var d=dc?pdate(r[dc]):null,key=dc?(d?dk(d):'undated'):fx,vals=cols.map(function(c){return fv(r[c])}),id=(r.id!=null&&String(r.id)!=='')?String(r.id):'h'+hs(key+'|'+vals.join('|'));(days[key]=days[key]||[]).push([id].concat(vals));inc[id]=key;n++});
+  Object.keys(raw).forEach(function(k){var a=raw[k].rows,b=a.filter(function(r){return !(inc[r[0]]&&inc[r[0]]!==k)});if(b.length!==a.length){raw[k].rows=b;touched[k]=1}});
+  for(k in days){var m={},oc=(!repl&&raw[k])?raw[k].cols:[],uc=oc.concat(cols.filter(function(c){return oc.indexOf(c)<0})),rm=function(r,fc){return [r[0]].concat(uc.map(function(c){var j=fc.indexOf(c);return j<0?'':r[j+1]}))};if(oc.length)raw[k].rows.forEach(function(r){m[r[0]]=rm(r,oc)});days[k].forEach(function(r){m[r[0]]=rm(r,cols)});var o={cols:uc,rows:Object.keys(m).map(function(x){return m[x]})};raw[k]=o;if(db)await db.doc('raw/'+k).set(o)}
+  for(k in touched){if(days[k])continue;if(db){if(raw[k].rows.length)await db.doc('raw/'+k).set(raw[k]);else await db.doc('raw/'+k).delete()}if(!raw[k].rows.length)delete raw[k]}
+  return n}
+function applyView(){var r=view==='raw',c=view==='cmp';$('kp').style.display=$('sm').style.display=(r||c)?'none':'';$('rw').style.display=r?'':'none';$('cp').style.display=c?'':'none';$('sq').hidden=!r;$('ck').hidden=$('cm').hidden=!c;document.querySelectorAll('[data-v]').forEach(function(b){b.classList.toggle('on',b.dataset.v===view)})}
+function renderRaw(){
+  var th=$('rh'),tb=$('rb'),cols=[],q=($('sq').value||'').toLowerCase(),shown=0,total=0,tr,td;th.textContent='';tb.textContent='';
+  var keys=Object.keys(raw).filter(function(k){return k==='undated'||inPeriod(k)}).sort();
+  keys.forEach(function(k){raw[k].cols.forEach(function(c){if(cols.indexOf(c)<0)cols.push(c)})});
+  tr=document.createElement('tr');['Date'].concat(cols).forEach(function(c){td=document.createElement('th');td.textContent=hm[c]||c;tr.appendChild(td)});th.appendChild(tr);
+  keys.forEach(function(k){var rc=raw[k].cols;raw[k].rows.forEach(function(r){total++;var vals=cols.map(function(c){var j=rc.indexOf(c);return j<0?'':r[j+1]});if(q&&(k+' '+vals.join(' ')).toLowerCase().indexOf(q)<0)return;if(shown>=500)return;shown++;tr=document.createElement('tr');[k].concat(vals).forEach(function(v){td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)})});
+  $('rc').textContent=Object.keys(raw).length?shown+' of '+total+' row(s) in this period'+(shown>=500?' (first 500 shown; use search or a narrower date range)':''):'No data yet. Paste to begin.'}
+async function onFile(file,pasted){
+  try{
+    setMsg('Reading file…');
+    var json,wb;if(pasted)json=tsvToJson(pasted);else wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+    if(!pasted)json=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    if(!json.length){setMsg('Nothing readable was pasted. Include the header row.');return}
+    var isJob=('end_time' in json[0])&&('time_taken_dev' in json[0]),dc=pickDate(json);if(!dc){var fx0=$('pdt').value;if(!fx0){setMsg('Pick a date in the "Date for data that has no date column" box first. Nothing was saved.');return}if(raw[fx0]&&raw[fx0].rows.length&&!$('ow').checked){setMsg(fx0+' already has saved data, so nothing was changed. Pick another date, or tick "Replace data if this date already has some" to overwrite it.');return}}
+    dmy=detectDMY(json,dc);var res=parseRows(json),keys=Object.keys(res.days).sort(),i=0;
+    var inc={},moved=0,removed=0,touched={};
+    keys.forEach(function(k){res.days[k].forEach(function(r){inc[r.i]=k})});
+    Object.keys(store).forEach(function(k){var a=store[k],b=a.filter(function(r){if(res.drop[r.i]){removed++;return false}if(inc[r.i]&&inc[r.i]!==k){moved++;return false}return true});if(b.length!==a.length){store[k]=b;touched[k]=1}});
+    for(var k of keys){
+      var m={};(store[k]||[]).forEach(function(r){m[r.i]=r});res.days[k].forEach(function(r){m[r.i]=r});
+      var rows=Object.keys(m).map(function(x){return m[x]});store[k]=rows;
+      if(db){try{await db.doc('days/'+k).set({rows:rows})}catch(e){setMsg('Save failed on '+k+': '+(e.message||e));return}}
+      setMsg('Saving '+(++i)+' / '+keys.length+' days…')}
+    for(var tk in touched){if(keys.indexOf(tk)>-1)continue;if(db){try{if(store[tk].length)await db.doc('days/'+tk).set({rows:store[tk]});else{await db.doc('days/'+tk).delete();delete store[tk]}}catch(e){}}else if(!store[tk].length)delete store[tk]}
+    var all=roster.concat(res.names).filter(function(x,j,a){return a.indexOf(x)===j});roster=all;
+    if(db){try{await db.doc('meta/roster').set({names:all})}catch(e){}}
+    setMsg('Done: '+res.n+' completed jobs processed across '+keys.length+' days ('+res.skip+' rows skipped: not closed/info needed or no end_time). Dates found: '+(keys.length?keys[0]+' to '+keys[keys.length-1]:'none')+(dmy?' (read as day/month/year)':'')+'.'+(res.bad?' WARNING: '+res.bad+' end_time value(s) could not be read as a date and were skipped.':'')+(moved?' '+moved+' job(s) moved to a new date.':'')+(removed?' '+removed+' job(s) removed because they are no longer closed.':'')+(db?' Saved to database.':' Database unavailable: data kept for this session only.'));
+    if(keys.length){cur=pdate(keys[keys.length-1])||cur}
+    var rawN=0,rawErr='';try{rawN=await saveRaw(json,dc)}catch(e){rawErr=e.message||String(e)}
+    var pd=$('pdt').value;if(!dc&&!rawErr){$('pdt').value='';$('ow').checked=false;$('pt').value=''}
+    if(!isJob){$('msg').textContent='';view='raw'}
+    $('msg').textContent+=' All data: '+rawN+' row(s) parsed, '+Object.keys(json[0]).length+' columns. Date column used: '+(dc||'none found; saved under '+pd)+'.'+(rawErr?' Save error: '+rawErr:'')+' Days worked come from '+('total_days_worked' in json[0]?'the Total Days Worked column':('pto' in json[0]?'the PTO column (1 day minus PTO and OOB)':'Site Pt/Day values, because the paste has no PTO or Total Days Worked column'))+'.';
+    if(!keys.length){var rk=Object.keys(raw).filter(function(x){return x!=='undated'}).sort();if(rk.length)cur=pdate(rk[rk.length-1])||cur}
+    sync();render()
+  }catch(e){setMsg('Could not read the file: '+(e.message||e))}}
+function inPeriod(k){
+  var d=pdate(k);
+  if(mode==='range')return k>=(rf||'0000')&&k<=(rt||'9999');
+  if(mode==='day')return k===dk(cur);
+  if(mode==='week'){var a=mon(cur),b=new Date(a);b.setDate(b.getDate()+6);return dk(d)>=dk(a)&&dk(d)<=dk(b)}
+  return k.slice(0,7)===dk(cur).slice(0,7)}
+function renderCmp(){
+  if(view!=='cmp')return;
+  var kind=$('ck').value,mt=$('cm').value,aid=kind==='week'?dk(mon(cur)):dk(cur).slice(0,7),th=$('ch'),tb=$('cb'),tr,td,names=[];
+  var gs=groups(kind).filter(function(g){return g.id<=aid}).slice(-6);th.textContent='';tb.textContent='';
+  if(!gs.length){$('cc').textContent='No saved days up to the selected date yet.';return}
+  var R=gs.map(function(g){return agg(function(k){return !!g.keys[k]})});
+  R.forEach(function(r){r.names.forEach(function(n){if(names.indexOf(n)<0)names.push(n)})});
+  function val(a){if(!a)return NaN;if(mt==='ftp')return a.b?Math.min(100,Math.max(0,100*(a.b-(a.q-a.f))/a.b)):NaN;if(mt==='ifp')return a.ipc;if(mt==='bpd')return a.dwf>0?a.b/a.dwf:NaN;if(mt==='spd')return avgS(a);return a[mt]}
+  function fmt(v){return isNaN(v)?'-':mt==='ftp'||mt==='ifp'?v.toFixed(2)+'%':mt==='spd'?v.toFixed(1):String(Math.round(v*100)/100)}
+  function col(v){if(isNaN(v))return null;if(mt==='ftp'||mt==='ifp'){v=+v.toFixed(2);return v>=95?'g':v>=90?'a':'r'}if(mt==='spd'){v=+v.toFixed(1);return v>=2.5?'g':v>=2?'a':'r'}return null}
+  tr=document.createElement('tr');['Web Designer'].concat(gs.map(function(g){return g.short}),['Change vs previous']).forEach(function(t){td=document.createElement('th');td.textContent=t;tr.appendChild(td)});th.appendChild(tr);
+  function line(nm,as,cls){var vs=as.map(val),n=vs.length,d=NaN;tr=document.createElement('tr');if(cls)tr.className=cls;
+    td=document.createElement('td');td.textContent=nm;tr.appendChild(td);
+    vs.forEach(function(v){td=document.createElement('td');td.textContent=fmt(v);var c=col(v);if(c)paint(td,c,mt==='spd'?TIPS.spd:TIPS.ftp);tr.appendChild(td)});
+    td=document.createElement('td');if(n>1&&!isNaN(vs[n-1])&&!isNaN(vs[n-2])){d=vs[n-1]-vs[n-2];var s=Math.round(d*100)/100,t=(d>0?'\u25b2 +':d<0?'\u25bc ':'= ')+(mt==='ftp'||mt==='ifp'?d.toFixed(2)+' pts':mt==='spd'?d.toFixed(1):String(s));td.textContent=t;if(mt==='ftp'||mt==='ifp'||mt==='spd'||mt==='b'||mt==='bpd'||mt==='p')td.style.color=d>0?'#1a9e5c':d<0?'#d93a3a':'';td.style.fontWeight='700'}else td.textContent='-';
+    tr.appendChild(td);tb.appendChild(tr)}
+  names.forEach(function(n){line(n,R.map(function(r,i){return gs[i]&&r.names.indexOf(n)>-1?r.A[n]:null}))});
+  line('Total',R.map(function(r,i){var T={p:0,b:0,e:0,q:0,f:0,m:0,r:0,ep:0,ir:0,ip:0,bi:0,dwf:0,s:[]};Object.keys(r.A).forEach(function(n){var a=r.A[n],p=avgS(a);T.p+=a.p;T.b+=a.b;T.e+=a.e;T.q+=a.q;T.f+=a.f;T.m+=a.m;T.r+=a.r;T.ep+=a.ep;T.ir+=a.ir||0;T.ip+=a.ip||0;T.bi+=a.bi||0;T.dwf+=a.dwf||0;if(!isNaN(p))T.s.push(p)});if(r.hasPts&&r.names.length)T.tv=siteTot(T,bizDays(gs[i].s,gs[i].e,function(k){return !!gs[i].keys[k]}),r);T.ipc=ipcVal(T,r.hasInt);return r.names.length?T:null}),'t');
+  $('cc').textContent='Showing '+gs.length+' '+kind+'(s) ending with the '+kind+' of the date selected above. Change = latest column minus the one before it. A dash means no data for that period.'}
+function lt(s){var p=String(s).trim().split(/[\s.]+/).filter(Boolean);return p.length?p[p.length-1].toLowerCase().replace(/[^a-z]/g,''):''}
+function matchN(n,keys){var k=nk(n),i;for(i=0;i<keys.length;i++)if(nk(keys[i])===k)return keys[i];var l=lt(n),c=keys.filter(function(x){return lt(x)===l});return l&&c.length===1?c[0]:null}
+function ipcVal(a,has){return has&&(a.ir||0)>0?Math.min(100,Math.max(0,100*(a.ip||0)/a.ir)):NaN}
+function ipcs(a){return isNaN(a.ipc)?'N/A':a.ipc.toFixed(2)+'%'}
+async function doInternal(){
+  var t=$('it').value;if(!t.trim()){setMsg('Paste the internal quality data first.');return}
+  var rows=tsvToJson(t);if(!rows.length){setMsg('Nothing readable was pasted. Include the header row.');return}
+  var cols=Object.keys(rows[0]),first=function(al){for(var i=0;i<al.length;i++)if(cols.indexOf(al[i])>-1)return al[i];return ''};
+  var nc=first(['web_designer','designer','developer','sla_username','name','agent','dev','assignee','employee']),
+    rc=first(['qa_reviews','qa_review','reviews','review','internal_reviews','total_reviews','audits','buillds','builds','new_builds','new_build','total_builds','build']),
+    pc=first(['first_time_pass','first_time_passes','ftp','passed','pass']),
+    sc=first(['internal_error_status','internal_status','internal_result','qc_result','audit_result','qa_result','result','status','outcome']),
+    ec=first(['sum_of_errors','total_errors','error_count','errors','no_of_errors','#_of_errors']),
+    mode=rc&&pc?'counts':sc?'status':ec?'errors':'';
+  if(!nc||!mode){setMsg('Could not find the internal columns. It needs a designer name column plus either QA Reviews and First Time Pass, or a Pass/Fail result column. Columns found: '+cols.join(', ')+'.');return}
+  var dc=pickDate(rows),fx=$('idt').value;dmy=detectDMY(rows,dc);
+  if(!dc&&!fx){setMsg('Pick the date for this internal data first. Nothing was saved.');return}
+  var days={},hasWt=cols.indexOf('workload_type')>-1;
+  rows.forEach(function(r){var nm=String(r[nc]||'').trim();if(!nm||/^total$/i.test(nm))return;if(hasWt&&!/new/i.test(r.workload_type))return;
+    var d=dc?pdate(r[dc]):null,key=dc?(d?dk(d):''):fx,rv,pv,s,ev;if(!key)return;
+    if(mode==='counts'){rv=num(r[rc]);pv=num(r[pc]);if(isNaN(rv))return;if(isNaN(pv))pv=0}
+    else if(mode==='status'){s=String(r[sc]||'').trim();if(!s||s==='-')return;rv=1;pv=/^(pass|passed|no error|ok|yes)/i.test(s)?1:0}
+    else{ev=num(r[ec]);if(isNaN(ev))return;rv=1;pv=ev===0?1:0}
+    var o=(days[key]=days[key]||{}),e=o[nm]=o[nm]||{n:nm,r:0,p:0};e.r+=rv;e.p+=pv});
+  var keys=Object.keys(days).sort();if(!keys.length){setMsg('No usable internal rows were found. Check the date and result columns.');return}
+  var dup=keys.filter(function(k){return intl[k]&&intl[k].rows&&intl[k].rows.length});
+  if(dup.length&&!$('iow').checked){setMsg(dup.join(', ')+' already has internal data, so nothing was changed. Pick another date, or tick "Replace internal data if this date already has some".');return}
+  try{for(var k of keys){var ob={rows:Object.keys(days[k]).map(function(x){return days[k][x]})};intl[k]=ob;if(db)await db.doc('internal/'+k).set(ob)}}catch(e){setMsg('Internal save failed: '+(e.message||e));return}
+  var all=[],un={},tr=0,tp=0;Object.keys(raw).forEach(function(k){var c=raw[k].cols,i=c.indexOf('web_designer');if(i>-1)raw[k].rows.forEach(function(r){if(all.indexOf(r[i+1])<0)all.push(r[i+1])})});
+  keys.forEach(function(k){Object.keys(days[k]).forEach(function(x){var e=days[k][x];tr+=e.r;tp+=e.p;if(all.length&&!matchN(e.n,all))un[e.n]=1})});
+  setMsg('Internal data saved for '+keys.join(', ')+': '+tr+' reviews and '+tp+' first-time passes ('+mode+' mode, date from '+(dc||'the date box')+').'+(Object.keys(un).length?' Names not matched to a scorecard designer: '+Object.keys(un).join(', ')+'.':''));
+  $('it').value='';$('idt').value='';$('iow').checked=false;cur=pdate(keys[keys.length-1])||cur;sync();render()}
+var TIPS={ftp:'Green 95% or more  |  Amber 90 to 95%  |  Red under 90%',spd:'Green 2.5 or more  |  Amber 2.0 to 2.5  |  Red under 2.0'};
+function paint(td,c,tip){var t=td.textContent;td.textContent='';var sp=document.createElement('span');sp.className='pill p'+c;sp.textContent=t;if(tip)sp.title=tip;td.appendChild(sp)}
+function colIdx(c){return{n:fi(c,['web_designer','designer','sla_username','name']),b:fi(c,['total_builds','builds','new_build','new_builds']),e:fi(c,['total_edits','edits','edits_and_rw']),q:fi(c,['qa_reviews','qa_review']),f:fi(c,['first_time_pass','first_time_passes','ftp']),s:fi(c,['site_pt/day','site_pt_day','site_pts/day','site_points/day']),p:fi(c,['total_pages','pages']),m:fi(c,['pages_migrated']),r:fi(c,['redesigns','redesign']),ep:fi(c,['edit_points']),dw:fi(c,['total_days_worked']),pto:fi(c,['pto']),oob:fi(c,['oob'])}}
+function agg(pred){
+  var A={},any=false,hasPts=false;
+  var allK=Object.keys(raw).concat(Object.keys(store)).filter(function(k){return k!=='undated'}),sets=ptoSets.map(function(s){var ks=allK.filter(function(k){return k>=s.from&&k<=s.to}).sort(),ok=ks.length>0&&ks.every(function(k){return pred(k)});return{s:s,ok:ok,bd:ks.length?bdc(pdate(s.from),pdate(ks[ks.length-1])):0}});
+  function get(n){return A[n]||(A[n]={p:0,b:0,e:0,q:0,f:0,m:0,r:0,ep:0,dw:0,nd:0,hdw:false,win:{},cp:{},gn:{},bd:{},s:[]})}
+  Object.keys(raw).forEach(function(k){if(!pred(k))return;var x=colIdx(raw[k].cols);if(x.n<0||(x.p<0&&x.b<0&&x.e<0&&x.q<0&&x.f<0&&x.s<0))return;
+    if(x.m>-1||x.r>-1||x.ep>-1)hasPts=true;
+    raw[k].rows.forEach(function(r){var n=String(r[x.n+1]||'').trim();if(!n||/^total$/i.test(n))return;any=true;var a=get(n),v,g=function(i){return i<0?NaN:num(r[i+1])};
+      v=g(x.p);if(!isNaN(v))a.p+=v;v=g(x.b);if(!isNaN(v)){a.b+=v;a.bd[k]=(a.bd[k]||0)+v}v=g(x.e);if(!isNaN(v))a.e+=v;v=g(x.q);if(!isNaN(v))a.q+=v;v=g(x.f);if(!isNaN(v))a.f+=v;v=g(x.m);if(!isNaN(v))a.m+=v;v=g(x.r);if(!isNaN(v))a.r+=v;v=g(x.ep);if(!isNaN(v))a.ep+=v;a.nd++;var dwb=a.dw;var ov=cfg.wd&&cfg.wd.indexOf(k)>-1;v=g(x.dw);if(ov){a.hdw=true;var p0=x.pto>-1?g(x.pto):NaN,o0=x.oob>-1?g(x.oob):NaN;a.dw+=Math.max(0,1-(isNaN(p0)?0:p0)-(isNaN(o0)?0:o0))}else if(!isNaN(v)){a.dw+=Math.max(0,v);a.hdw=true}else if(x.dw<0&&x.pto>-1){a.hdw=true;var po=g(x.pto),oo=g(x.oob);a.dw+=Math.max(0,1-(isNaN(po)?0:po)-(isNaN(oo)?0:oo))}else if(x.dw<0&&x.s>-1){a.hdw=true;if(!isNaN(g(x.s)))a.dw+=1}var colS=(x.dw>-1&&!isNaN(g(x.dw)))||(x.dw<0&&x.pto>-1),pv=x.pto>-1?g(x.pto):NaN,sv=x.s>-1?g(x.s):NaN;sets.forEach(function(S,i){if(k>=S.s.from&&k<=S.s.to){if(colS){if(!isNaN(pv))a.cp[i]=(a.cp[i]||0)+pv}else if(x.s>-1&&isNaN(sv))a.gn[i]=(a.gn[i]||0)+1}});v=g(x.s);if(!isNaN(v))a.s.push(v)})});
+  if(!any){roster.forEach(function(n){get(n)});Object.keys(store).forEach(function(k){if(!pred(k))return;store[k].forEach(function(r){var a=get(r.d);if(r.w==='N'){a.b++;a.p+=r.p;var q=r[qsrc==='int'?'q1':'q2'];if(q){a.q++;if(q==='P')a.f++}}else a.e++})})}
+  var names=Object.keys(A).filter(function(n){return !hid[nk(n)]});
+  if(!any)names.sort(function(a,b){var l=function(x){return x.split('.').slice(1).join('.').toLowerCase()||x.toLowerCase()};return l(a)<l(b)?-1:1});
+  
+  Object.keys(A).forEach(function(n){var a=A[n];sets.forEach(function(S,i){var e=S.s.pto&&S.s.pto[nk(n)];if(S.ok&&e){var un=Math.max(0,e.days-(a.cp[i]||0)-(a.gn[i]||0));a.dw=Math.max(0,a.dw-un);a.hdw=true}})});
+  Object.keys(A).forEach(function(n){var a=A[n];a.dwf=a.hdw?a.dw:a.nd});
+  if(hasPts)Object.keys(A).forEach(function(n){var a=A[n],dw=a.hdw?a.dw:a.nd,c=cfg;a.tv=(dw>0&&+c.ep>0&&+c.pm>0)?(a.b*c.w1+a.r*c.w2+a.ep/c.ep+a.m/c.pm)/dw:NaN});
+  var ik=Object.keys(intl).filter(function(k){return pred(k)&&intl[k]&&intl[k].rows}),ak=Object.keys(A),unm={};
+  ak.forEach(function(n){A[n].ir=0;A[n].ip=0});
+  ik.forEach(function(k){intl[k].rows.forEach(function(e){var m=matchN(e.n,ak);if(m){A[m].ir+=e.r;A[m].ip+=e.p;(A[m].ik=A[m].ik||{})[k]=1}else unm[e.n]=1})});
+  var hasInt=ik.length>0;ak.forEach(function(n){var a=A[n];a.bi=0;if(any)ik.forEach(function(k){if(a.ik&&a.ik[k])a.bi+=a.bd[k]||0});else a.bi=a.b});ak.forEach(function(n){A[n].ipc=ipcVal(A[n],hasInt)});
+  if(bf!=='all'){Object.keys(A).forEach(function(n){if((bf==='b')===!!nb[nk(n)])delete A[n]});names=names.filter(function(n){return !!A[n]})}
+  return{A:A,names:names,any:any,hasPts:hasPts,hasInt:hasInt,unmatched:Object.keys(unm)}}
+var ptoSets=[],intl={};var cfg={w1:1,w2:1.5,ep:15,pm:6,hc:16,bd:'',wd:['2026-11-27']},CK=['w1','w2','ep','pm','hc','bd','wd'];
+function bdc(s,e){var n=0,d=new Date(s.getFullYear(),s.getMonth(),s.getDate());while(d<=e){var w=d.getDay();if(w>0&&w<6)n++;d.setDate(d.getDate()+1)}return n}
+function bizDays(s,e,pred){
+  if(+cfg.bd>0)return +cfg.bd;
+  if(!s||!e)return 0;
+  var ks=Object.keys(raw).concat(Object.keys(store)).filter(function(k){return k!=='undated'&&pred(k)}).sort();
+  if(!ks.length)return 0;
+  var last=pdate(ks[ks.length-1]);if(last<e)e=last;
+  return bdc(s,e)}
+function siteTot(T,bd,r){var c=cfg;return T.dwf>0&&+c.ep>0&&+c.pm>0?(T.b*c.w1+T.r*c.w2+T.ep/c.ep+T.m/c.pm)/T.dwf:NaN}
+function curBounds(){var s,e;if(mode==='day'){s=e=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate())}else if(mode==='week'){s=mon(cur);e=new Date(s);e.setDate(e.getDate()+6)}else if(mode==='month'){s=new Date(cur.getFullYear(),cur.getMonth(),1);e=new Date(cur.getFullYear(),cur.getMonth()+1,0)}else{s=pdate(rf);e=pdate(rt)}return[s,e]}
+function fillCfg(){CK.forEach(function(k,i){var el=$('c'+(i+1));if(el&&document.activeElement!==el)el.value=Array.isArray(cfg[k])?cfg[k].join(', '):((cfg[k]===''||cfg[k]==null)?'':cfg[k])})}
+function readCfg(){CK.forEach(function(k,i){var v=$('c'+(i+1)).value,x=parseFloat(v);if(k==='wd'){cfg.wd=v.split(',').map(function(s){return s.trim()}).filter(Boolean)}else if(v==='')cfg[k]='';else if(!isNaN(x))cfg[k]=x});if(db)db.doc('cfg/site').set(cfg).catch(function(){});render()}
+function avgS(a){if(a.tv!==undefined)return a.tv;return a.s.length?a.s.reduce(function(x,y){return x+y},0)/a.s.length:NaN}
+function xrow(lbl,n,a){var p=avgS(a);return [lbl,n,a.p,a.b,a.e,a.q,a.f,a.b?Math.min(100,Math.max(0,100*(a.b-(a.q-a.f))/a.b)).toFixed(2)+'%':'N/A',isNaN(a.ipc)?'N/A':a.ipc.toFixed(2)+'%',isNaN(p)?'':+p.toFixed(1)]}
+function groups(kind){
+  var ks={},g={};Object.keys(raw).concat(Object.keys(store)).forEach(function(k){if(k!=='undated')ks[k]=1});
+  Object.keys(ks).sort().forEach(function(k){var d=pdate(k),id,lb,sh,s0,e0,fd={month:'short',day:'numeric'};if(kind==='week'){var m=mon(d),e=new Date(m);e.setDate(e.getDate()+6);id=dk(m);lb=id+' to '+dk(e);s0=m;e0=e;sh=m.toLocaleDateString('en',fd)+' – '+e.toLocaleDateString('en',fd)}else{id=k.slice(0,7);lb=id;s0=new Date(d.getFullYear(),d.getMonth(),1);e0=new Date(d.getFullYear(),d.getMonth()+1,0);sh=d.toLocaleString('en',{month:'short',year:'numeric'})}(g[id]=g[id]||{id:id,label:lb,short:sh,s:s0,e:e0,keys:{}}).keys[k]=1});
+  return Object.keys(g).sort().map(function(id){return g[id]})}
+async function doExport(){
+  var kind=$('ex').value,rows=[['Period','Web Designer','Total Pages','Total Builds','Total Edits','QA Reviews','First Time Pass','External % FTP','Internal % FTP','Site Pt/Day']];
+  var cb=curBounds(),gs=kind==='view'?[{label:$('rng').textContent,s:cb[0],e:cb[1],pred:function(k){return k==='undated'||inPeriod(k)}}]:groups(kind).map(function(g){return{label:g.label,s:g.s,e:g.e,pred:function(k){return !!g.keys[k]}}});
+  if(!gs.length){setMsg('Nothing to export yet.');return}
+  gs.forEach(function(g){var r=agg(g.pred),T={p:0,b:0,e:0,q:0,f:0,m:0,r:0,ep:0,ir:0,ip:0,bi:0,dwf:0,s:[]};
+    Object.keys(r.A).forEach(function(n){var a=r.A[n],p=avgS(a);T.p+=a.p;T.b+=a.b;T.e+=a.e;T.q+=a.q;T.f+=a.f;T.m+=a.m;T.r+=a.r;T.ep+=a.ep;T.ir+=a.ir||0;T.ip+=a.ip||0;T.bi+=a.bi||0;T.dwf+=a.dwf||0;if(!isNaN(p))T.s.push(p)});
+    r.names.forEach(function(n){rows.push(xrow(g.label,n,r.A[n]))});
+    if(r.hasPts&&r.names.length)T.tv=siteTot(T,bizDays(g.s,g.e,g.pred),r);
+    T.ipc=ipcVal(T,r.hasInt);
+    if(r.names.length)rows.push(xrow(g.label,'Total',T))});
+  if(rows.length<2){setMsg('Nothing to export for that choice.');return}
+  try{var dl={save:saveXlsx};
+    var ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();ws['!cols']=[{wch:24},{wch:24},{wch:12},{wch:12},{wch:12},{wch:12},{wch:14},{wch:10},{wch:12}];
+    XLSX.utils.book_append_sheet(wb,ws,'Summary');
+    await dl.save({filename:'designer-summary-'+kind+'.xlsx',data:XLSX.write(wb,{bookType:'xlsx',type:'array'})});
+    setMsg('Export ready: '+(rows.length-1)+' row(s), '+kind+' breakdown.')
+  }catch(e){setMsg('Export did not finish: '+((e&&(e.message||e.code))||e))}}
+function nk(n){return String(n).toLowerCase().replace(/[^a-z]/g,'')}
+function setNB(n,on){var k=nk(n);if(on)nb[k]=n;else delete nb[k];if(db){(on?db.doc('nonbill/'+k).set({name:n}):db.doc('nonbill/'+k).delete()).catch(function(){})}render()}
+function hideN(n,on){var k=nk(n);if(on)hid[k]=n;else delete hid[k];if(db){(on?db.doc('hidden/'+k).set({name:n}):db.doc('hidden/'+k).delete()).catch(function(){})}render()}
+function num(v){var x=parseFloat(String(v==null?'':v).replace(/,/g,''));return isNaN(x)?NaN:x}
+function fi(c,al){for(var i=0;i<al.length;i++){var j=c.indexOf(al[i]);if(j>-1)return j}return -1}
+function render(){renderRaw();applyView();renderCmp();
+  var R=agg(function(k){return k==='undated'||inPeriod(k)}),A=R.A,names=R.names;$('bfn').textContent=bf==='all'?'':names.length+' dev'+(names.length===1?'':'s')+' counted';
+  if(sk)names.sort(function(x,y){var f=function(n){var a=A[n];return sk==='f'?(a.b?Math.min(100,Math.max(0,100*(a.b-(a.q-a.f))/a.b)):NaN):sk==='i'?a.ipc:sp(a)},u=f(x),v=f(y);if(isNaN(u)&&isNaN(v))return 0;if(isNaN(u))return 1;if(isNaN(v))return -1;return sdir==='d'?v-u:u-v});
+  $('hi').textContent='Internal'+(sk==='i'?(sdir==='d'?' ▼':' ▲'):'');$('hf').textContent='External'+(sk==='f'?(sdir==='d'?' ▼':' ▲'):'');$('hs').textContent='Site Pt/Day'+(sk==='s'?(sdir==='d'?' ▼':' ▲'):'');
+  var T={p:0,b:0,e:0,q:0,f:0,m:0,r:0,ep:0,ir:0,ip:0,bi:0,dwf:0,s:[]},tb=$('tb');tb.textContent='';
+  function sp(a){if(a.tv!==undefined)return a.tv;return a.s.length?a.s.reduce(function(x,y){return x+y},0)/a.s.length:NaN}
+  function pc(a){return a.b?Math.min(100,Math.max(0,100*(a.b-(a.q-a.f))/a.b)).toFixed(2)+'%':'N/A'}
+  function line(nm,a,cls){var tr=document.createElement('tr'),p=sp(a);if(cls)tr.className=cls;
+    [nm,a.p,a.b,a.e,a.q,a.f,pc(a),ipcs(a),isNaN(p)?'-':p.toFixed(1)].forEach(function(v,j){var td=document.createElement('td'),c=null,y;td.textContent=v;if(j===0&&!cls){var hb=document.createElement('button');hb.textContent='hide';hb.title='Hide this designer (data is kept)';hb.style.cssText='float:right;font-size:11px;padding:1px 6px;opacity:.6';hb.onclick=function(){hideN(nm,true)};var bb=document.createElement('button'),isN=!!nb[nk(nm)];bb.textContent=isN?'Non-billable':'Billable';bb.title='Click to switch between billable and non-billable';bb.className='bbtn'+(isN?' nbl':'');bb.onclick=function(){setNB(nm,!isN)};td.appendChild(bb);td.appendChild(hb)}if(j===6&&a.b){y=+Math.min(100,Math.max(0,100*(a.b-(a.q-a.f))/a.b)).toFixed(2);c=y>=95?'g':y>=90?'a':'r'}if(j===7&&!isNaN(a.ipc)){y=+a.ipc.toFixed(2);c=y>=95?'g':y>=90?'a':'r'}if(j===8&&!isNaN(p)){y=+p.toFixed(1);c=y>=2.5?'g':y>=2?'a':'r'}if(c)paint(td,c,j===8?TIPS.spd:TIPS.ftp);tr.appendChild(td)});tb.appendChild(tr)}
+  Object.keys(A).forEach(function(n){var a=A[n],p=sp(a);T.p+=a.p;T.b+=a.b;T.e+=a.e;T.q+=a.q;T.f+=a.f;T.m+=a.m;T.r+=a.r;T.ep+=a.ep;T.ir+=a.ir||0;T.ip+=a.ip||0;T.bi+=a.bi||0;T.dwf+=a.dwf||0;if(!isNaN(p))T.s.push(p)});
+  T.ipc=ipcVal(T,R.hasInt);
+  names.forEach(function(n){line(n,A[n])});
+  var cb=curBounds(),bd=bizDays(cb[0],cb[1],function(k){return k==='undated'||inPeriod(k)});
+  if(R.hasPts&&names.length){T.tv=siteTot(T,bd,R);$('cn').textContent='Total Site Pt/Day = ('+T.b+' builds \u00d7 '+cfg.w1+' + '+T.r+' redesigns \u00d7 '+cfg.w2+' + '+T.ep+' edit points \u00f7 '+cfg.ep+' + '+T.m+' pages migrated \u00f7 '+cfg.pm+') \u00f7 '+(Math.round(T.dwf*100)/100)+' total days worked (leaves taken out)'+(bf==='b'?', billable devs only':bf==='n'?', non-billable devs only':'')+' = '+(isNaN(T.tv)?'N/A':T.tv.toFixed(2))}else $('cn').textContent='';
+  if(names.length)line('Total',T,'t');
+  var hk=Object.keys(hid),hl=$('hl');hl.textContent='';if(hk.length){hl.appendChild(document.createTextNode('Hidden (data is kept and still counted in the Total): '));hk.forEach(function(k){var b=document.createElement('button');b.textContent=hid[k]+' (show)';b.style.cssText='font-size:11px;padding:1px 6px;margin-right:6px';b.onclick=function(){hideN(hid[k],false)};hl.appendChild(b)})}
+  $('iu').textContent=R.unmatched&&R.unmatched.length?'Internal names not matched to a designer (ignored): '+R.unmatched.join(', '):'';
+  var kp=$('kp'),tp=sp(T);kp.textContent='';
+  [['Total pages',T.p],['Total builds',T.b],['Total edits',T.e],['QA reviews',T.q],['External % FTP',pc(T)],['Internal % FTP',ipcs(T)],['Site Pt/Day',isNaN(tp)?'-':tp.toFixed(1)]].forEach(function(x){var d=document.createElement('div');d.className='k';var b=document.createElement('b');b.textContent=x[1];var s=document.createElement('span');s.textContent=x[0];d.appendChild(b);d.appendChild(s);kp.appendChild(d)});
+  var lbl;if(mode==='range')lbl=(rf||'start')+' to '+(rt||'end');else if(mode==='day')lbl=cur.toDateString();else if(mode==='week'){var a=mon(cur),b=new Date(a);b.setDate(b.getDate()+6);lbl='Week of '+a.toDateString()+' to '+b.toDateString()}else lbl=cur.toLocaleString('en',{month:'long',year:'numeric'});
+  $('rng').textContent=(Object.keys(store).length||Object.keys(raw).length)?lbl:'No data yet. Paste data to begin.'}
+
+function sync(){$('pd').value=dk(cur);$('pm').value=dk(cur).slice(0,7);$('pd').hidden=mode==='month'||mode==='range';$('pm').hidden=mode!=='month';$('rf').hidden=$('rt').hidden=$('rs').hidden=mode!=='range';$('pv').hidden=$('nx').hidden=mode==='range';$('rf').value=rf;$('rt').value=rt;
+  document.querySelectorAll('[data-m]').forEach(function(b){b.classList.toggle('on',b.dataset.m===mode)})}
+function step(n){var d=new Date(cur);if(mode==='day')d.setDate(d.getDate()+n);else if(mode==='week')d.setDate(d.getDate()+7*n);else{d.setDate(1);d.setMonth(d.getMonth()+n)}cur=d;sync();render()}
+function pick(w){var cur=!$('pa').hidden?'p':!$('ia').hidden?'i':'';if(cur===w)w='';$('pa').hidden=w!=='p';$('ia').hidden=w!=='i';$('pb').classList.toggle('on',w==='p');$('ib').classList.toggle('on',w==='i');$('sel').textContent=w==='p'?'Selected: Scorecard (daily Google Sheet paste). Pick the date, then paste.':w==='i'?'Selected: Internal quality (one day). Pick the date, then paste.':'Nothing selected. Choose what you are parsing above.'}
+$('pb').onclick=function(){pick('p')};
+$('qs').onchange=function(e){qsrc=e.target.value;render()};$('bfl').onchange=function(e){bf=e.target.value;render()};
+$('eb').onclick=doExport;$('ck').onchange=$('cm').onchange=render;CK.forEach(function(k,i){$('c'+(i+1)).onchange=readCfg});fillCfg();
+function srt(k){if(sk===k){if(sdir==='d')sdir='a';else{sk='';sdir='d'}}else{sk=k;sdir='d'}render()}$('hf').onclick=function(){srt('f')};$('hi').onclick=function(){srt('i')};$('ib').onclick=function(){pick('i')};$('ig').onclick=doInternal;$('hs').onclick=function(){srt('s')};
+$('pg').onclick=function(){var t=$('pt').value;if(!t.trim()){setMsg('Paste your sheet data first.');return}onFile(null,t)};
+
+document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){mode=b.dataset.m;if(mode==='range'&&!rf){var ks=Object.keys(store).concat(Object.keys(raw)).filter(function(x){return x!=='undated'}).sort();rf=ks[0]||dk(cur);rt=ks[ks.length-1]||dk(cur)}sync();render()}});
+document.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){view=b.dataset.v;render()}});$('sq').oninput=render;
+$('pv').onclick=function(){step(-1)};$('nx').onclick=function(){step(1)};
+function rch(){rf=$('rf').value;rt=$('rt').value;if(rf&&rt&&rf>rt){var t=rf;rf=rt;rt=t;$('rf').value=rf;$('rt').value=rt}render()}$('rf').onchange=rch;$('rt').onchange=rch;
+$('pd').onchange=function(e){var d=pdate(e.target.value);if(d){cur=d;render()}};
+$('pm').onchange=function(e){var d=pdate(e.target.value+'-01');if(d){cur=d;render()}};
+sync();render();
+(async function(){
+  try{
+    var timer=setTimeout(function(){if(!db)$('dbs').textContent='Database not responding'},10000);
+    db=await openDb();clearTimeout(timer);
+    if(!db){$('dbs').textContent='Database not set up: add the Supabase URL and key at the top of the script (session-only mode)';return}
+    $('dbs').textContent='Database connected';
+    try{var r=await db.doc('meta/roster').get();if(r.exists)roster=(r.data().names||[])}catch(e){}
+    db.collection('days').onSnapshot(function(s){
+      var latest='';store={};s.docs.forEach(function(d){store[d.id]=d.data().rows||[];if(d.id>latest)latest=d.id});
+      if(!window._init&&latest){window._init=1;cur=pdate(latest)||cur;sync()}
+      render()},function(e){$('dbs').textContent='Database error: '+(e.message||e.code)});
+    db.collection('internal').onSnapshot(function(s){intl={};s.docs.forEach(function(d){intl[d.id]=d.data()});render()},function(e){});
+    db.collection('pto').onSnapshot(function(s){ptoSets=s.docs.map(function(d){return d.data()});render()},function(e){});
+    db.collection('cfg').onSnapshot(function(s){s.docs.forEach(function(d){if(d.id==='site'){var x=d.data()||{};CK.forEach(function(k){if(x[k]!==undefined)cfg[k]=x[k]})}});fillCfg();render()},function(e){});
+    db.collection('hidden').onSnapshot(function(s){hid={};s.docs.forEach(function(d){hid[d.id]=(d.data()||{}).name||d.id});render()},function(e){});
+    db.collection('nonbill').onSnapshot(function(s){nb={};s.docs.forEach(function(d){nb[d.id]=(d.data()||{}).name||d.id});render()},function(e){});
+    db.collection('raw').onSnapshot(function(s){raw={};var lt='';s.docs.forEach(function(d){raw[d.id]=d.data();if(d.id!=='undated'&&d.id>lt)lt=d.id});if(!window._init&&lt){window._init=1;cur=pdate(lt)||cur;sync()}render()},function(e){})
+  }catch(e){$('dbs').textContent='Database unavailable: '+((e&&e.message)||e)+' (session-only mode)'}})();
+</script></body></html>
